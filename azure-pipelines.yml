@@ -11,31 +11,6 @@ variables:
 
 stages:
 
-# ─────────────────────────────────────────
-# STAGE 1: Attach ACR to AKS
-# ─────────────────────────────────────────
-- stage: Setup
-  displayName: 'Attach ACR to AKS'
-  jobs:
-    - job: AttachACR
-      pool:
-        vmImage: 'ubuntu-latest'
-      steps:
-        - task: AzureCLI@2
-          displayName: 'Attach ACR to AKS'
-          inputs:
-            azureSubscription: 'connection1'
-            scriptType: 'bash'
-            scriptLocation: 'inlineScript'
-            inlineScript: |
-              az aks update \
-                --name aks \
-                --resource-group VisualStudioOnline-BD8D1EEF2FC9424E87EFB97D9ECD6DEB \
-                --attach-acr registerforproject1
-
-# ─────────────────────────────────────────
-# STAGE 2: Build & Push Docker Images
-# ─────────────────────────────────────────
 - stage: Build
   displayName: 'Build & Push Images'
   dependsOn: Setup
