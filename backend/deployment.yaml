@@ -1,3 +1,4 @@
+kubectl apply -f - <<EOF
 apiVersion: apps/v1
 kind: Deployment
 metadata:
@@ -46,3 +47,4 @@ spec:
             periodSeconds: 10
             failureThreshold: 5
             timeoutSeconds: 5
+EOF
