@@ -11,9 +11,11 @@ variables:
 
 stages:
 
+# ─────────────────────────────────────────
+# STAGE 1: Build & Push Docker Images
+# ─────────────────────────────────────────
 - stage: Build
   displayName: 'Build & Push Images'
-  dependsOn: Setup
   jobs:
     - job: BuildBackend
       displayName: 'Build Backend Image'
@@ -48,11 +50,11 @@ stages:
               latest
 
 # ─────────────────────────────────────────
-# STAGE 3: Deploy to AKS
+# STAGE 2: Deploy to AKS
 # ─────────────────────────────────────────
 - stage: Deploy
   displayName: 'Deploy to AKS'
-  dependsOn: Build
+  dependsOn: Build        # ✅ depends on Build, not Setup
   jobs:
     - job: DeployToAKS
       displayName: 'Deploy Backend & Frontend'
