@@ -1,0 +1,99 @@
+trigger:
+  branches:
+    include:
+      - main
+
+variables:
+  ACR_NAME: 'registerforproject1'           # ← Replace with your Azure Container Registry name
+  AKS_CLUSTER: 'aks'     # ← Replace with your AKS cluster name
+  RESOURCE_GROUP: 'VisualStudioOnline-BD8D1EEF2FC9424E87EFB97D9ECD6DEB'           # ← Replace with your Resource Group
+  IMAGE_TAG: $(Build.BuildId)
+
+stages:
+
+# ─────────────────────────────────────────
+# STAGE 1: Build & Push Docker Images
+# ─────────────────────────────────────────
+- stage: Build
+  displayName: 'Build & Push Images'
+  jobs:
+    - job: BuildBackend
+      displayName: 'Build Backend Image'
+      pool:
+        vmImage: 'ubuntu-latest'
+      steps:
+        - task: Docker@2
+          displayName: 'Build & Push Backend'
+          inputs:
+            containerRegistry: 'acr-1'   # ← Your ACR service connection name
+            repository: 'backend'
+            command: 'buildAndPush'
+            Dockerfile: 'backend/Dockerfile'
+            tags: |
+              $(IMAGE_TAG)
+              latest
+
+    - job: BuildFrontend
+      displayName: 'Build Frontend Image'
+      pool:
+        vmImage: 'ubuntu-latest'
+      steps:
+        - task: Docker@2
+          displayName: 'Build & Push Frontend'
+          inputs:
+            containerRegistry: 'acr-1'   # ← Your ACR service connection name
+            repository: 'frontend'
+            command: 'buildAndPush'
+            Dockerfile: 'frontend/Dockerfile'
+            tags: |
+              $(IMAGE_TAG)
+              latest
+
+# ─────────────────────────────────────────
+# STAGE 2: Deploy to AKS
+# ─────────────────────────────────────────
+- stage: Deploy
+  displayName: 'Deploy to AKS'
+  dependsOn: Build
+  jobs:
+    - job: DeployToAKS
+      displayName: 'Deploy Backend & Frontend'
+      pool:
+        vmImage: 'ubuntu-latest'
+      steps:
+        - task: AzureCLI@2
+          displayName: 'Set IMAGE_TAG variable'
+          inputs:
+            azureSubscription: 'connection1'  # ← Your Azure service connection name
+            scriptType: 'bash'
+            scriptLocation: 'inlineScript'
+            inlineScript: |
+              echo "##vso[task.setvariable variable=IMAGE_TAG]$(Build.BuildId)"
+
+        - task: KubernetesManifest@1
+          displayName: 'Deploy Backend'
+          inputs:
+            action: 'deploy'
+            connectionType: 'azureResourceManager'
+            azureSubscriptionConnection: 'Azure-ServiceConnection'
+            azureResourceGroup: $(RESOURCE_GROUP)
+            kubernetesCluster: $(AKS_CLUSTER)
+            manifests: |
+              backend/deployment.yaml
+              backend/service.yaml
+            containers: |
+              $(ACR_NAME).azurecr.io/backend:$(IMAGE_TAG)
+
+        - task: KubernetesManifest@1
+          displayName: 'Deploy Frontend'
+          inputs:
+            action: 'deploy'
+            connectionType: 'azureResourceManager'
+            azureSubscriptionConnection: 'Azure-ServiceConnection'
+            azureResourceGroup: $(RESOURCE_GROUP)
+            kubernetesCluster: $(AKS_CLUSTER)
+            manifests: |
+              frontend/deployment.yaml
+              frontend/service.yaml
+            containers: |
+              $(ACR_NAME).azurecr.io/frontend:$(IMAGE_TAG)
