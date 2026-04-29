@@ -5,7 +5,8 @@ metadata:
   labels:
     app: frontend
 spec:
-  replicas: 2
+  replicas: 1
+  progressDeadlineSeconds: 300
   selector:
     matchLabels:
       app: frontend
@@ -16,7 +17,7 @@ spec:
     spec:
       containers:
         - name: frontend
-          image: $(ACR_NAME).azurecr.io/frontend:$(IMAGE_TAG)
+          image: registerforproject1.azurecr.io/frontend:latest
           ports:
             - containerPort: 80
           resources:
@@ -32,9 +33,11 @@ spec:
               port: 80
             initialDelaySeconds: 10
             periodSeconds: 10
+            failureThreshold: 3
           readinessProbe:
             httpGet:
               path: /
               port: 80
             initialDelaySeconds: 5
             periodSeconds: 5
+            failureThreshold: 3

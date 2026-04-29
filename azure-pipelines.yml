@@ -12,27 +12,11 @@ variables:
 stages:
 
 # ─────────────────────────────────────────
-# STAGE 1: Build & Push Docker Images
+# STAGE 1: Build & Push Frontend Image
 # ─────────────────────────────────────────
 - stage: Build
-  displayName: 'Build & Push Images'
+  displayName: 'Build & Push Frontend'
   jobs:
-    - job: BuildBackend
-      displayName: 'Build Backend Image'
-      pool:
-        vmImage: 'ubuntu-latest'
-      steps:
-        - task: Docker@2
-          displayName: 'Build & Push Backend'
-          inputs:
-            containerRegistry: 'acr-1'
-            repository: 'backend'
-            command: 'buildAndPush'
-            Dockerfile: 'backend/Dockerfile'
-            tags: |
-              $(IMAGE_TAG)
-              latest
-
     - job: BuildFrontend
       displayName: 'Build Frontend Image'
       pool:
@@ -50,43 +34,17 @@ stages:
               latest
 
 # ─────────────────────────────────────────
-# STAGE 2: Deploy to AKS
+# STAGE 2: Deploy Frontend to AKS
 # ─────────────────────────────────────────
 - stage: Deploy
-  displayName: 'Deploy to AKS'
-  dependsOn: Build        # ✅ depends on Build, not Setup
+  displayName: 'Deploy Frontend to AKS'
+  dependsOn: Build
   jobs:
-    - job: DeployToAKS
-      displayName: 'Deploy Backend & Frontend'
+    - job: DeployFrontend
+      displayName: 'Deploy Frontend'
       pool:
         vmImage: 'ubuntu-latest'
       steps:
-        - task: AzureCLI@2
-          displayName: 'Get AKS Credentials'
-          inputs:
-            azureSubscription: 'connection1'
-            scriptType: 'bash'
-            scriptLocation: 'inlineScript'
-            inlineScript: |
-              az aks get-credentials \
-                --name aks \
-                --resource-group VisualStudioOnline-BD8D1EEF2FC9424E87EFB97D9ECD6DEB \
-                --overwrite-existing
-
-        - task: KubernetesManifest@1
-          displayName: 'Deploy Backend'
-          inputs:
-            action: 'deploy'
-            connectionType: 'azureResourceManager'
-            azureSubscriptionConnection: 'connection1'
-            azureResourceGroup: $(RESOURCE_GROUP)
-            kubernetesCluster: $(AKS_CLUSTER)
-            manifests: |
-              backend/deployment.yaml
-              backend/service.yaml
-            containers: |
-              registerforproject1.azurecr.io/backend:$(Build.BuildId)
-
         - task: KubernetesManifest@1
           displayName: 'Deploy Frontend'
           inputs:
