@@ -17,7 +17,7 @@ spec:
     spec:
       containers:
         - name: backend
-          image: registerforproject1.azurecr.io/backend:latest   # ← hardcoded, no variables
+          image: registerforproject1.azurecr.io/backend:latest
           ports:
             - containerPort: 5000
           env:
