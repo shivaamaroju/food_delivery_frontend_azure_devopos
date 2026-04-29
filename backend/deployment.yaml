@@ -5,7 +5,8 @@ metadata:
   labels:
     app: backend
 spec:
-  replicas: 2
+  replicas: 1
+  progressDeadlineSeconds: 300
   selector:
     matchLabels:
       app: backend
@@ -16,7 +17,7 @@ spec:
     spec:
       containers:
         - name: backend
-          image: $(ACR_NAME).azurecr.io/backend:$(IMAGE_TAG)
+          image: registerforproject1.azurecr.io/backend:latest   # ← hardcoded, no variables
           ports:
             - containerPort: 5000
           env:
@@ -33,11 +34,15 @@ spec:
             httpGet:
               path: /health
               port: 5000
-            initialDelaySeconds: 30
-            periodSeconds: 10
+            initialDelaySeconds: 60
+            periodSeconds: 15
+            failureThreshold: 5
+            timeoutSeconds: 5
           readinessProbe:
             httpGet:
               path: /health
               port: 5000
-            initialDelaySeconds: 5
-            periodSeconds: 5
+            initialDelaySeconds: 20
+            periodSeconds: 10
+            failureThreshold: 5
+            timeoutSeconds: 5
