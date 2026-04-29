@@ -1,7 +1,7 @@
 trigger:
   branches:
     include:
-      - main
+      - master
 
 variables:
   ACR_NAME: 'registerforproject1'           # ← Replace with your Azure Container Registry name
@@ -75,7 +75,7 @@ stages:
           inputs:
             action: 'deploy'
             connectionType: 'azureResourceManager'
-            azureSubscriptionConnection: 'Azure-ServiceConnection'
+            azureSubscriptionConnection: 'connection1'
             azureResourceGroup: $(RESOURCE_GROUP)
             kubernetesCluster: $(AKS_CLUSTER)
             manifests: |
