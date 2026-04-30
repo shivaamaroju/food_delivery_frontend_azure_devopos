@@ -19,7 +19,11 @@ const Navbar = ({ setShowLogin }) => {
   return (
     <div className="navbar">
       <Link to="/">
-        <img src={assets.logo} alt="" className="logo" />
+      {/* if want to change the name, change here  */}
+        {/* <img src={assets.logo} alt="" className="logo" />
+         */}
+         Ayush Aman
+    
       </Link>
       <ul className="navbar-menu">
         <Link
