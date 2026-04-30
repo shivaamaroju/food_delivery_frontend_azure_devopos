@@ -23,7 +23,7 @@ const Footer = () => {
         <div className="footer-content-center">
           <h2>Company</h2>
           <ul>
-            <li>Home</li>
+            <li>nikhil</li>
             <li>About us</li>
             <li>Delivery</li>
             <li>Privacy Policy</li>
